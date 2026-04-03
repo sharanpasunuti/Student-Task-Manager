@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 60%;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+        }
+
+        form {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        input[type="text"], input[type="date"] {
+            padding: 8px;
+            width: 40%;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .task {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .actions a {
+            margin-right: 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .complete-btn {
+            color: green;
+        }
+
+        .delete-btn {
+            color: red;
+        }
+
+        .filters {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .filters a {
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .filters a:hover {
+            text-decoration: underline;
+        }
+
+        .logout {
+            float: right;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/logout" class="logout">Logout</a>
+
+    <h2>Student Task Manager</h2>
+
+    <h4>Total Tasks: {{ tasks|length }}</h4>
+
+    <!-- Add Task -->
+    <form action="/add" method="POST">
+        <input type="text" name="task" placeholder="Enter task" required>
+        <input type="date" name="due" required>
+        <button type="submit">Add Task</button>
+    </form>
+
+    <hr>
+
+    <!-- Filters -->
+    <div class="filters">
+        <a href="/">All</a>
+        <a href="/filter/pending">Pending</a>
+        <a href="/filter/completed">Completed</a>
+    </div>
+
+    <h3>{{ filter }} Tasks</h3>
+
+    <!-- Task List -->
+    {% for t in tasks %}
+    <div class="task">
+
+        <div class="{{ 'completed' if t.status == 'completed' else '' }}">
+            <strong>{{ t.task }}</strong>
+        </div>
+
+        <p><b>Due:</b> {{ t.due }}</p>
+
+        <div class="actions">
+            {% if t.status != 'completed' %}
+                <a href="/complete/{{ t._id }}" class="complete-btn">✔ Complete</a>
+            {% endif %}
+
+            <a href="/delete/{{ t._id }}" class="delete-btn">❌ Delete</a>
+        </div>
+
+        <!-- Edit Form -->
+        <form action="/edit/{{ t._id }}" method="POST">
+            <input type="text" name="updated_task" placeholder="Edit task" required>
+            <input type="date" name="updated_due" required>
+            <button type="submit">Update</button>
+        </form>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
